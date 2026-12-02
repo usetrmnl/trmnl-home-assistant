@@ -10,6 +10,34 @@ between upstream releases takes a `-1`, `-2` suffix.
 Each entry starts with the bundled LaraPaper release's own notes (on the version that
 first bundles it), followed by the add-on's own changes under "Home Assistant add-on".
 
+## [0.50.0] - 2026-12-02
+
+### LaraPaper 0.50.0
+
+From the [LaraPaper 0.50.0 release](https://github.com/usetrmnl/larapaper/releases/tag/0.50.0):
+
+LaraPaper 0.50 introduces support for serving cached data when requests time out and allows playlist items to be dragged between playlists. It also introduces a lab feature for running Chromium renders over a pipe, ensuring Chromium exits when a render times out instead of continuing to run and holding memory. Additionally, it includes api compatibility improvements.
+
+#### What's Changed
+* feat(#290): add option to serve cached data when the data request times out
+* feat(#341): drag playlist items between playlists
+* feat: add environment configuration display to lab settings page
+* fix: keep polling headers intact on recipe import and export by [@jayhemnani9910](https://github.com/jayhemnani9910) in [#339](https://github.com/usetrmnl/larapaper/pull/339)
+* fix(api): answer 401 JSON on API routes whatever the Accept header by [@ikraamg](https://github.com/ikraamg) in [#328](https://github.com/usetrmnl/larapaper/pull/328)
+* fix(api): return the default sleep window for devices without one by [@ikraamg](https://github.com/ikraamg) in [#327](https://github.com/usetrmnl/larapaper/pull/327)
+* fix(#333): stop Chromium from running on after a render times out by [@stfngrt](https://github.com/stfngrt) in [#340](https://github.com/usetrmnl/larapaper/pull/340)
+  * [Docs](https://usetrmnl.github.io/larapaper/lab/puppeteer-pipe/)
+
+#### New Contributors
+* [@jayhemnani9910](https://github.com/jayhemnani9910) made their first contribution in [#339](https://github.com/usetrmnl/larapaper/pull/339)
+* [@stfngrt](https://github.com/stfngrt) made their first contribution in [#340](https://github.com/usetrmnl/larapaper/pull/340)
+
+**Full Changelog**: [0.49.0...0.50.0](https://github.com/usetrmnl/larapaper/compare/0.49.0...0.50.0)
+
+### Home Assistant add-on
+
+- Updated LaraPaper to 0.50.0
+
 ## [0.49.0] - 2026-11-25
 
 ### LaraPaper 0.49.0
