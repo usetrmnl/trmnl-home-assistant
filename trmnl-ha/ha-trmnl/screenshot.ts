@@ -414,7 +414,7 @@ export class Browser {
         browserLog.trace`Frame navigated: ${frame.url()}`
       })
       .on('console', (message) => {
-        browserLog.trace`CONSOLE ${message
+        browserLog.debug`CONSOLE ${message
           .type()
           .slice(0, 3)
           .toUpperCase()} ${message.text()}`
