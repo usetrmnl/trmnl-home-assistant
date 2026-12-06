@@ -10,6 +10,29 @@ between upstream releases takes a `-1`, `-2` suffix.
 Each entry starts with the bundled LaraPaper release's own notes (on the version that
 first bundles it), followed by the add-on's own changes under "Home Assistant add-on".
 
+## [0.51.0] - 2026-12-06
+
+### LaraPaper 0.51.0
+
+From the [LaraPaper 0.51.0 release](https://github.com/usetrmnl/larapaper/releases/tag/0.51.0):
+
+LaraPaper 0.51 ships with a significantly improved Liquid templating engine, battle-tested tested against the top 100 and 50 most recently published community recipes. It is also available as an open-source package: [bnussbau/trmnl-liquid-laravel](https://github.com/bnussbau/trmnl-liquid-laravel)
+
+#### What's Changed
+* feat: default to new [trmnl-liquid-laravel](https://github.com/bnussbau/trmnl-liquid-laravel)
+* feat: migrate to trmnl-liquid-cli 0.3
+* feat: add trmnl context to polling url Liquid templates
+* feat: rss compatibility improvements
+* fix: keep a polling plugin's data fetch time when rendering by [@BartSchuurmans](https://github.com/BartSchuurmans) in [#344](https://github.com/usetrmnl/larapaper/pull/344)
+* fix: recipe page renders author bio without description key
+* chore: added dev commands for recipe testing
+
+**Full Changelog**: [0.50.0...0.51.0](https://github.com/usetrmnl/larapaper/compare/0.50.0...0.51.0)
+
+### Home Assistant add-on
+
+- Updated LaraPaper to 0.51.0
+
 ## [0.50.0] - 2026-12-02
 
 ### LaraPaper 0.50.0
