@@ -217,3 +217,34 @@ describe('Browser close time limits', () => {
     expect(fake.closeCount).toBe(1)
   })
 })
+
+// A card that waits forever on a forecast leaves its reason only in the page
+// console, so debug logging must carry it (core#6777).
+describe('Browser page console', () => {
+  let logs: LogCapture
+
+  beforeEach(async () => {
+    logs = await captureLogs('debug')
+  })
+
+  afterEach(async () => {
+    await logs.stop()
+  })
+
+  it('logs page console lines at debug level', async () => {
+    const fake = createFakeBrowser()
+    const browser = new Browser('http://ha.test', 'token', {
+      launchBrowser: async () => fake.browser,
+    })
+    await browser.navigatePage(NAVIGATE)
+
+    fake.pages[0]!.emit('console', {
+      type: () => 'debug',
+      text: () => 'Subscribed to hourly forecast',
+    })
+
+    expect(logs.contains('DEB Subscribed to hourly forecast', 'debug')).toBe(
+      true,
+    )
+  })
+})
