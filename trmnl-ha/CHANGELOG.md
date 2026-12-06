@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.15.10] - 2026-12-06
+
+### Changed
+
+- With Debug logging on, the app log now shows the messages your dashboard's cards write to the browser console. Before, they were logged at a level no setting turns on, so a card that stays on its loading placeholders gave no clue why (#195)
+
 ## [0.15.9] - 2026-11-27
 
 ### Fixed
@@ -581,4 +587,5 @@ Based on the [puppet](https://github.com/balloob/home-assistant-addons/tree/main
 [0.14.8]: https://github.com/usetrmnl/trmnl-home-assistant/compare/v0.14.7...v0.14.8
 [0.15.0]: https://github.com/usetrmnl/trmnl-home-assistant/compare/v0.14.8...v0.15.0
 [0.15.2]: https://github.com/usetrmnl/trmnl-home-assistant/compare/v0.15.1...v0.15.2
+[0.15.10]: https://github.com/usetrmnl/trmnl-home-assistant/compare/v0.15.9...v0.15.10
 [0.2.0]: https://github.com/usetrmnl/trmnl-home-assistant/compare/v0.1.0...v0.2.0
