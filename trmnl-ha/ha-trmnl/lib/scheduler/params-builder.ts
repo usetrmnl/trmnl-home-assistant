@@ -51,6 +51,7 @@ export function buildParams(schedule: Schedule): ScreenshotParams {
     rotate: schedule.rotate ?? undefined,
     lang: schedule.lang ?? undefined,
     theme: schedule.theme ?? undefined,
+    imageUrl: schedule.image_url ?? undefined,
   }
 }
 

@@ -177,7 +177,7 @@ export class Scheduler {
    * @returns Result with success status and saved path
    * @throws Error if schedule not found or execution fails
    */
-  async executeNow(scheduleId: string): Promise<ExecutionResult> {
+  async executeNow(scheduleId: string, imageUrl?: string): Promise<ExecutionResult> {
     const schedules = await loadSchedules()
     const schedule = schedules.find((s) => s.id === scheduleId)
 
@@ -187,7 +187,8 @@ export class Scheduler {
 
     log.info`Manual execution: ${schedule.name}`
 
-    return await this.#executor.call(schedule, { force: true })
+    const run = imageUrl ? { ...schedule, image_url: imageUrl } : schedule
+    return await this.#executor.call(run, { force: true })
   }
 
   /**

@@ -82,7 +82,7 @@ interface MockResponse {
 describe('HttpRouter', () => {
   let router: HttpRouter
   let mockFacade: BrowserFacade
-  let mockScheduler: { executeNow: (id: string) => Promise<unknown> }
+  let mockScheduler: { executeNow: (id: string, imageUrl?: string) => Promise<unknown> }
   let mockRequest: MockRequest
   let mockResponse: MockResponse
 
@@ -398,6 +398,23 @@ describe('HttpRouter', () => {
       )
 
       expect(executedId).toBe('123')
+    })
+
+    it('passes an image_url from the body to the scheduler', async () => {
+      let sentImageUrl: string | undefined
+      localScheduler.executeNow = async (_id: string, imageUrl?: string) => {
+        sentImageUrl = imageUrl
+        return { success: true, savedPath: '/output/test.png' }
+      }
+      const request = createRequestWithBody('POST', '{"image_url":"/local/x.png"}')
+
+      await router.route(
+        request as unknown as import('node:http').IncomingMessage,
+        mockResponse as unknown as import('node:http').ServerResponse,
+        new URL('http://localhost/api/schedules/123/send'),
+      )
+
+      expect(sentImageUrl).toBe('/local/x.png')
     })
 
     it('extracts schedule ID correctly from URL path', async () => {

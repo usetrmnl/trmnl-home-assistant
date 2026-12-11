@@ -70,6 +70,7 @@ const MIME_TYPES: Record<string, string> = {
 interface Scheduler {
   executeNow(
     scheduleId: string,
+    imageUrl?: string,
   ): Promise<{ success: boolean; savedPath: string; webhook?: WebhookResult }>
 }
 
@@ -375,7 +376,9 @@ export class HttpRouter {
     const id = pathParts[pathParts.length - 2]!
 
     try {
-      const result = await this.#scheduler.executeNow(id)
+      const body = await this.#readRequestBody(request)
+      const imageUrl = body ? (JSON.parse(body) as { image_url?: string }).image_url : undefined
+      const result = await this.#scheduler.executeNow(id, imageUrl)
       response.writeHead(200)
       response.end(toJson(result))
     } catch (err) {
