@@ -476,16 +476,19 @@ export class WaitForPaintStability {
   }
 }
 
-/** True for a frame of only subscribe_entities pushes: `{ type: 'event', event: { a | c | r } }`, alone or coalesced. */
-function isOnlyEntityUpdates(payloadData: string): boolean {
+/** True for a frame of only subscription events whose subscription has sent before; records the ids it sees. */
+function isOnlyRepeatEvents(payloadData: string, seenEventIds: Set<unknown>): boolean {
   try {
     const parsed: unknown = JSON.parse(payloadData)
     const messages: unknown[] = Array.isArray(parsed) ? parsed : [parsed]
-    return messages.length > 0 && messages.every((message) => {
-      const { type, event } = (message ?? {}) as { type?: unknown; event?: unknown }
-      const keys = type === 'event' && event && typeof event === 'object' ? Object.keys(event) : []
-      return keys.length > 0 && keys.every((key) => key === 'a' || key === 'c' || key === 'r')
+    const repeats = messages.map((message) => {
+      const { type, id } = (message ?? {}) as { type?: unknown; id?: unknown }
+      if (type !== 'event') return false
+      const seen = seenEventIds.has(id)
+      seenEventIds.add(id)
+      return seen
     })
+    return repeats.length > 0 && repeats.every(Boolean)
   } catch {
     return false
   }
@@ -499,7 +502,8 @@ function isOnlyEntityUpdates(payloadData: string): boolean {
  * network-idle check cannot see. Watching the frames covers every such card
  * without depending on card internals.
  *
- * Entity updates are ignored: a busy home sends them without pause, which held
+ * Only a subscription's first event counts: it carries the card's data, while
+ * later ones are live updates that a busy home sends without pause, holding
  * every capture to `timeout` (#128). `quietMs` must span a card's fetch.
  */
 export class WaitForWebSocketIdle {
@@ -520,8 +524,9 @@ export class WaitForWebSocketIdle {
       await client.send('Network.enable')
 
       let lastFrameAt = Date.now()
+      const seenEventIds = new Set<unknown>()
       const recordFrame = ({ response }: { response: { payloadData: string } }): void => {
-        if (!isOnlyEntityUpdates(response.payloadData)) lastFrameAt = Date.now()
+        if (!isOnlyRepeatEvents(response.payloadData, seenEventIds)) lastFrameAt = Date.now()
       }
       client.on('Network.webSocketFrameReceived', recordFrame)
       client.on('Network.webSocketFrameSent', recordFrame)

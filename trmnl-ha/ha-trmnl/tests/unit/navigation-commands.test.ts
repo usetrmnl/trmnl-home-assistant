@@ -748,6 +748,7 @@ function createWebSocketMockPage(options: { cdpUnavailable?: boolean } = {}): {
 }
 
 const ENTITY_UPDATE = '{"id":3,"type":"event","event":{"c":{"sensor.power":{"+":{"s":"412"}}}}}'
+const HISTORY_UPDATE = '{"id":9,"type":"event","event":{"states":{"sensor.power":[{"s":"412","lu":1765480000}]}}}'
 
 describe('WaitForWebSocketIdle', () => {
   it('resolves once no frame has arrived for the quiet window', async () => {
@@ -817,9 +818,21 @@ describe('WaitForWebSocketIdle', () => {
     expect(Date.now() - start).toBeGreaterThanOrEqual(400)
   })
 
-  it('waits while events other than entity updates arrive', async () => {
+  it('ignores the live updates of a history graph', async () => {
     const { page, emitFrame } = createWebSocketMockPage()
-    const interval = setInterval(() => emitFrame('{"id":9,"type":"event","event":{"states":{}}}'), 50)
+    const interval = setInterval(() => emitFrame(HISTORY_UPDATE), 40)
+    const start = Date.now()
+
+    await new WaitForWebSocketIdle(page, 150, 2000).call()
+
+    clearInterval(interval)
+    expect(Date.now() - start).toBeLessThan(400)
+  })
+
+  it('waits while subscriptions send their first event, which carries the card data', async () => {
+    const { page, emitFrame } = createWebSocketMockPage()
+    let id = 20
+    const interval = setInterval(() => emitFrame(`{"id":${id++},"type":"event","event":{"states":{}}}`), 50)
     setTimeout(() => clearInterval(interval), 250)
     const start = Date.now()
 
