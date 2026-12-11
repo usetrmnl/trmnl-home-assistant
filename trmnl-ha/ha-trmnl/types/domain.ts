@@ -143,6 +143,9 @@ export interface ScreenshotParams {
 
   /** Dithering configuration (undefined if not enabled) */
   dithering?: DitheringConfig
+
+  /** Image to send instead of a screenshot; relative paths resolve against Home Assistant */
+  imageUrl?: string
 }
 
 // =============================================================================
@@ -264,6 +267,9 @@ export interface Schedule {
 
   /** Full target URL (used in generic mode, overrides dashboard_path) */
   target_url?: string
+
+  /** Image to send instead of a screenshot (overrides both modes) */
+  image_url?: string | null
 
   /** Viewport dimensions */
   viewport: Viewport

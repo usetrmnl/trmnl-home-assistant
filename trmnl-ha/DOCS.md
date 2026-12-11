@@ -275,6 +275,42 @@ Create a disabled schedule in the app UI to capture only on demand — it
 never runs on its own cron, but the action captures and delivers it whenever
 called.
 
+#### Send an image Home Assistant already has
+
+The send endpoint also takes an `image_url`. The app then skips the dashboard
+and sends that image instead, resized and dithered with the schedule's device
+size and settings. Add a payload to the `rest_command`:
+
+```yaml
+rest_command:
+  trmnl_send_image:
+    url: "http://local-trmnl-ha:10000/api/schedules/{{ schedule_id }}/send"
+    method: POST
+    headers:
+      Authorization: !secret trmnl_direct_access_secret
+    content_type: application/json
+    payload: '{"image_url": "{{ image_url }}"}'
+```
+
+`image_url` can be a camera or image entity (`/api/camera_proxy/camera.front_door`),
+a file in `/config/www` (`/local/countdown.png`), the `url` that
+`ai_task.generate_image` returns, or any `https://` image. Paths on Home
+Assistant are fetched with the app's own access token; other hosts get no token.
+
+```yaml
+actions:
+  - action: ai_task.generate_image
+    data:
+      task_name: countdown
+      instructions: "A Christmas countdown for a child, black and white line art"
+      entity_id: ai_task.openai
+    response_variable: generated
+  - action: rest_command.trmnl_send_image
+    data:
+      schedule_id: "your_schedule_id"
+      image_url: "{{ generated.url }}"
+```
+
 ### Pull vs Push
 
 | Architecture | Description | Use Case |

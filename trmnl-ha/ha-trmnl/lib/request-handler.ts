@@ -20,6 +20,8 @@ import {
   MAX_SCREENSHOTS_BEFORE_RESTART,
   MAX_NEXT_REQUESTS,
   DIRECT_ACCESS_SECRET,
+  hassUrl,
+  hassToken,
 } from '../const.js'
 import { directAccessRefusal } from './direct-access.js'
 import {
@@ -37,6 +39,7 @@ import type { ScreenshotParams, ImageFormat } from '../types/domain.js'
 import { appLogger, browserLogger } from './logger.js'
 import { recordTiming } from './metrics.js'
 import { RequestQueue } from './request-queue.js'
+import { renderSourceImage } from './source-image.js'
 
 const log = appLogger()
 const browserLog = browserLogger()
@@ -440,6 +443,7 @@ export class RequestHandler {
    * Public API for scheduler to take screenshots.
    */
   async takeScreenshot(params: ScreenshotParams): Promise<Buffer> {
+    if (params.imageUrl) return renderSourceImage({ ...params, imageUrl: params.imageUrl }, hassUrl, hassToken)
     await this.#queue.acquire()
 
     try {
