@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.16.0] - 2026-12-11
+
+### Added
+
+- An automation can now send an image Home Assistant already has, such as a camera snapshot, a file in `/config/www` or an image from `ai_task.generate_image`, through a schedule. The app sizes and dithers it with the schedule's settings, with no dashboard screenshot. Pass `image_url` to the schedule's send endpoint; DOCS.md has the `rest_command` and an example. Thanks to @markusbost for the idea (#174, #199)
+
+### Fixed
+
+- A dashboard with history graph cards no longer holds every capture for 12 seconds. Each update to a graphed sensor counted as page activity, so on a busy home the app waited its full limit before taking the picture, and a device with a short download timeout could give up. Thanks to @tomaszf75 for the timings (#128, #198)
+
 ## [0.15.10] - 2026-12-06
 
 ### Changed
