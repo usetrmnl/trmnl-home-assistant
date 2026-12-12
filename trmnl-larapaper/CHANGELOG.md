@@ -10,6 +10,25 @@ between upstream releases takes a `-1`, `-2` suffix.
 Each entry starts with the bundled LaraPaper release's own notes (on the version that
 first bundles it), followed by the add-on's own changes under "Home Assistant add-on".
 
+## [0.51.1] - 2026-12-12
+
+### LaraPaper 0.51.1
+
+From the [LaraPaper 0.51.1 release](https://github.com/usetrmnl/larapaper/releases/tag/0.51.1):
+
+#### What's Changed
+
+* fix(#289): build screen image URLs from the request by [@BartSchuurmans](https://github.com/BartSchuurmans) in [#342](https://github.com/usetrmnl/larapaper/pull/342)
+* fix: payload too large on `plugin-installed` event, when many recipes are installed
+* ci: ship only runtime node modules in docker image by [@gablau](https://github.com/gablau) in [#346](https://github.com/usetrmnl/larapaper/pull/346)
+  * Docker image size reduced by ~200 MB on disk
+
+**Full Changelog**: [0.51.0...0.51.1](https://github.com/usetrmnl/larapaper/compare/0.51.0...0.51.1)
+
+### Home Assistant add-on
+
+- Updated LaraPaper to 0.51.1
+
 ## [0.51.0] - 2026-12-06
 
 ### LaraPaper 0.51.0
