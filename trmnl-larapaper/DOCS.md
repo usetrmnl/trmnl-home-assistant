@@ -121,10 +121,8 @@ access, so LaraPaper itself never has to be reachable from the internet. You sti
 to LaraPaper there; passkeys you created at `http://<ha-ip>:4567` don't work under Home
 Assistant's address, a password does.
 
-LaraPaper links screen images to the App URL
-([LaraPaper #289](https://github.com/usetrmnl/larapaper/issues/289)); inside Home
-Assistant the app points those links through Home Assistant instead, so the images
-show there too.
+Screen images link to the address you opened LaraPaper on, so they show inside Home
+Assistant too, while the TRMNL keeps getting them from the App URL.
 
 At home, the web UI is also at the App URL (port 4567), next to the TRMNL's device API.
 

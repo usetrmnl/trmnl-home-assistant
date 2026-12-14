@@ -10,6 +10,15 @@ between upstream releases takes a `-1`, `-2` suffix.
 Each entry starts with the bundled LaraPaper release's own notes (on the version that
 first bundles it), followed by the add-on's own changes under "Home Assistant add-on".
 
+## [0.51.1-1] - 2026-12-14
+
+### Home Assistant add-on
+
+- Removed the add-on's rewrite of screen image links under Home Assistant: LaraPaper
+  0.51.1 builds them from each request
+  ([LaraPaper #289](https://github.com/usetrmnl/larapaper/issues/289)), so inside Home
+  Assistant they already point through it.
+
 ## [0.51.1] - 2026-12-12
 
 ### LaraPaper 0.51.1

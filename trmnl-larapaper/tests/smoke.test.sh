@@ -131,34 +131,34 @@ check "ingress: redirects stay under the prefix" sh -c \
     "curl -s -o /dev/null -w '%{redirect_url}' -H 'X-Ingress-Path: /api/hassio_ingress/abc' http://127.0.0.1:8099/dashboard | grep -q '/api/hassio_ingress/abc/login'"
 check "ingress: links carry the prefix" sh -c \
     "curl -s -H 'X-Ingress-Path: /api/hassio_ingress/abc' http://127.0.0.1:8099/login | grep -q '/api/hassio_ingress/abc/'"
-# Screen image links (APP_URL/storage/...) point through ingress, in pages and in JSON
-# with escaped slashes and in Livewire's snapshot (JSON in JSON), as LaraPaper writes
-# them; the device API port keeps APP_URL
+# Screen image links follow the address each client used (LaraPaper 0.51.1, #289):
+# through ingress the prefix, on the device API port the App URL. LaraPaper builds them
+# per request in a global middleware, run here as for any page.
 # shellcheck disable=SC2016 # PHP code
-docker exec -i "$APP" sh -c 'cat > /var/www/html/public/smoke-urls.php' <<'PHP'
+docker exec -i "$APP" sh -c 'cat > /var/www/html/public/smoke-storage-url.php' <<'PHP'
 <?php
-$src = 'http://localhost:4567/storage/images/generated/x.png';
-if (isset($_GET['snapshot'])) {
-    header('Content-Type: application/json');
-    echo json_encode(['snapshot' => json_encode(['src' => $src])]);
-} elseif (isset($_GET['json'])) {
-    header('Content-Type: application/json');
-    echo json_encode(['src' => $src]);
-} else {
-    echo "<img src=\"$src\">";
-}
+// LaraPaper's global middleware (TrustProxies, then the storage URL) on this request
+$_SERVER['SCRIPT_NAME'] = $_SERVER['PHP_SELF'] = '/index.php';
+$_SERVER['SCRIPT_FILENAME'] = __DIR__.'/index.php';
+require __DIR__.'/../vendor/autoload.php';
+$app = require __DIR__.'/../bootstrap/app.php';
+$kernel = $app->make(Illuminate\Contracts\Http\Kernel::class);
+$request = Illuminate\Http\Request::capture();
+$app->instance('request', $request);
+$kernel->bootstrap();
+(new Illuminate\Pipeline\Pipeline($app))->send($request)->through($kernel->getGlobalMiddleware())
+    ->then(fn () => response('<img src="'.Illuminate\Support\Facades\Storage::disk('public')->url('images/generated/x.png').'">'))
+    ->send();
 PHP
 # <url on the ingress port|device port> <text the body must contain>
 # shellcheck disable=SC2329 # run by check
 ingress_has() { curl -s -H 'X-Ingress-Path: /api/hassio_ingress/abc' "http://127.0.0.1:8099$1" | grep -qF "$2"; }
 # shellcheck disable=SC2329 # run by check
 device_has() { curl -s "http://localhost:4567$1" | grep -qF "$2"; }
-check "ingress: screen images in pages" ingress_has /smoke-urls.php 'src="/api/hassio_ingress/abc/storage/images/generated/x.png"'
-check "ingress: screen images in JSON" ingress_has '/smoke-urls.php?json=1' '"/api/hassio_ingress/abc/storage/images'
-check "ingress: screen images in Livewire snapshots" ingress_has '/smoke-urls.php?snapshot=1' '\"/api/hassio_ingress/abc/storage/images'
-check "device port: screen images keep the App URL" device_has /smoke-urls.php 'src="http://localhost:4567/storage/'
+check "ingress: screen images carry the prefix" ingress_has /smoke-storage-url.php '/api/hassio_ingress/abc/storage/images/generated/x.png"'
+check "device port: screen images keep the App URL" device_has /smoke-storage-url.php 'src="http://localhost:4567/storage/'
 check "ingress: serves screen images" test "$(code -H 'X-Ingress-Path: /api/hassio_ingress/abc' http://127.0.0.1:8099/storage/images/setup-logo.bmp)" = 200
-docker exec "$APP" rm -f /var/www/html/public/smoke-urls.php
+docker exec "$APP" rm -f /var/www/html/public/smoke-storage-url.php
 
 # --- Home Assistant for recipes: off without a key ----------------------------------
 check "HA proxy: off without a key" sh -c "! docker exec $APP curl -s -o /dev/null http://127.0.0.1:8124/api/"
