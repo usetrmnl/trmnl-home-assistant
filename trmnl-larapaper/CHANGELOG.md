@@ -10,6 +10,34 @@ between upstream releases takes a `-1`, `-2` suffix.
 Each entry starts with the bundled LaraPaper release's own notes (on the version that
 first bundles it), followed by the add-on's own changes under "Home Assistant add-on".
 
+## [0.52.0] - 2026-12-17
+
+### LaraPaper 0.52.0
+
+From the [LaraPaper 0.52.0 release](https://github.com/usetrmnl/larapaper/releases/tag/0.52.0):
+
+LaraPaper 0.52 is the final feature release of 2026. It adds an **AI Assistant** to LaraPaper: a chat inside the app that can create, check, update and render your recipes, install recipes from the catalog, fix errors and manage your device playlists. Bring your own provider. Tools that change data ask for your approval first. It is optional, experimental and can be turned on under **Settings → Lab → AI Assistant**. See the [docs](https://usetrmnl.github.io/larapaper/lab/ai-assistant) for the setup.
+In March 2026, LaraPaper celebrated its first anniversary, with 50 releases and over 500 commits shipped since then. A huge thank-you to everyone using LaraPaper and being part of the journey. Let me know how you are using LaraPaper in the [Community Survey](https://github.com/usetrmnl/larapaper/issues/47).
+
+Happy holidays! 🎄✨
+
+https://github.com/user-attachments/assets/024c1023-9511-47bd-b1a7-5ea787534c51
+
+#### What's Changed
+* feat: AI Assistant (Lab), a chat that builds recipes and manages playlists with your own AI provider and model ([docs](https://usetrmnl.github.io/larapaper/lab/ai-assistant))
+* feat: new MCP tools to manage playlists and playlist items, search and install catalog recipes, check and patch recipe markup, and delete recipes
+* feat: improved recipe configuration through MCP (`update-recipe-settings`)
+* fix: sandbox the recipe preview iframe
+* fix(pipeline): cleanup temp files after browser pipeline
+* docs: update docmd; posts now use the article layout
+* chore: update dependencies
+
+**Full Changelog**: [0.51.1...0.52.0](https://github.com/usetrmnl/larapaper/compare/0.51.1...0.52.0)
+
+### Home Assistant add-on
+
+- Updated LaraPaper to 0.52.0
+
 ## [0.51.1-1] - 2026-12-14
 
 ### Home Assistant add-on
