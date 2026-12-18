@@ -10,6 +10,15 @@ between upstream releases takes a `-1`, `-2` suffix.
 Each entry starts with the bundled LaraPaper release's own notes (on the version that
 first bundles it), followed by the add-on's own changes under "Home Assistant add-on".
 
+## [0.52.1-1] - 2026-12-18
+
+### Home Assistant add-on
+
+- Fixed the 500 Server Error on every page behind the login (#206). `php artisan optimize` runs as
+  root at start, so view:cache left `storage/framework/views/livewire` (and `livewire/islands`)
+  owned by root, and PHP-FPM (www-data) couldn't compile Livewire components there. A new start-up
+  hook, `60-homeassistant-permissions.sh`, hands Laravel's caches back to www-data.
+
 ## [0.52.1] - 2026-12-18
 
 ### LaraPaper 0.52.1
