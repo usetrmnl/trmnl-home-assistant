@@ -10,6 +10,25 @@ between upstream releases takes a `-1`, `-2` suffix.
 Each entry starts with the bundled LaraPaper release's own notes (on the version that
 first bundles it), followed by the add-on's own changes under "Home Assistant add-on".
 
+## [0.52.1] - 2026-12-18
+
+### LaraPaper 0.52.1
+
+From the [LaraPaper 0.52.1 release](https://github.com/usetrmnl/larapaper/releases/tag/0.52.1):
+
+This release includes the latest [PHP Security patches](https://github.com/serversideup/docker-php/discussions/763). Updating is recommended for Docker Image deployments. Bare-metal deployments should update PHP.
+
+#### What's Changed
+* chore(docker): update base image to PHP 8.5.14
+* chore: update puppeteer to 26.1.0
+* chore: update chromium to 158.0.8127.107
+
+**Full Changelog**: [0.51.1...0.52.1](https://github.com/usetrmnl/larapaper/compare/0.51.1...0.52.1)
+
+### Home Assistant add-on
+
+- Updated LaraPaper to 0.52.1
+
 ## [0.52.0] - 2026-12-17
 
 ### LaraPaper 0.52.0
