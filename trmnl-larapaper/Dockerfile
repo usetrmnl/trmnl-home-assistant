@@ -14,6 +14,7 @@ ENV PHP_OPCACHE_ENABLE=1
 
 COPY rootfs /
 RUN chmod +x /usr/local/bin/homeassistant-entrypoint /etc/entrypoint.d/10-homeassistant.sh \
+    /etc/entrypoint.d/60-homeassistant-permissions.sh \
     /etc/s6-overlay/user-bundles.d/laravel-queue/run /etc/s6-overlay/user-bundles.d/laravel-scheduler/run
 
 # Takes the Supervisor token out of the environment before LaraPaper's entrypoint and s6

@@ -69,6 +69,14 @@ start '{"app_url": "http://localhost:4567/", "multiuser_registration": false}'
 ok "add-on became healthy"
 key="$(cat "$WORK/data/app_key")"
 
+# --- Cache ownership (#206) ---------------------------------------------------------
+# Laravel's caches are written by root at start; PHP-FPM (www-data) must still be able
+# to compile views into them, Livewire's subfolders included
+check "Laravel caches are owned by www-data" \
+    test -z "$(docker exec "$APP" find /var/www/html/storage/framework /var/www/html/bootstrap/cache ! -user www-data)"
+check "www-data can compile Livewire views" \
+    docker exec -u www-data "$APP" sh -c 'f=$(mktemp -p /var/www/html/storage/framework/views/livewire) && rm "$f"'
+
 # --- Rendering ---------------------------------------------------------------------
 # A screen rendered the way recipes are (Chromium through Browsershot, then ImageMagick),
 # so a confined add-on (SMOKE_DOCKER_ARGS) is shown to render too
