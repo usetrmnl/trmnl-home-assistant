@@ -50,7 +50,7 @@ describe('uploadToWebhook — connection errors', () => {
       throw new Error('Unable to connect. Is the computer able to access the url?')
     }) as unknown as typeof fetch
 
-    expect(
+    await expect(
       uploadToWebhook({
         webhookUrl: 'http://larapaper.home.arpa/api/plugins/abc/webhook',
         imageBuffer: Buffer.from('png'),
@@ -84,7 +84,7 @@ describe('uploadToWebhook — connection errors', () => {
       throw new Error('Invalid URL')
     }) as unknown as typeof fetch
 
-    expect(upload('not a url')).rejects.toThrow(/Could not reach \[invalid webhook URL\]/)
+    await expect(upload('not a url')).rejects.toThrow(/Could not reach \[invalid webhook URL\]/)
   })
 
   it('redacts a credential-bearing webhook URL from a fetch error', async () => {
@@ -179,7 +179,7 @@ describe('uploadToWebhook — HTTP error details', () => {
       text: async () => '{"message":"too big"}',
     })
 
-    expect(upload()).rejects.toThrow('HTTP 413: Payload Too Large - too big')
+    await expect(upload()).rejects.toThrow('HTTP 413: Payload Too Large - too big')
   })
 
   it('appends a short plain-text error body raw', async () => {
@@ -190,7 +190,7 @@ describe('uploadToWebhook — HTTP error details', () => {
       text: async () => 'bit depth unsupported',
     })
 
-    expect(upload()).rejects.toThrow(
+    await expect(upload()).rejects.toThrow(
       'HTTP 400: Bad Request - bit depth unsupported',
     )
   })

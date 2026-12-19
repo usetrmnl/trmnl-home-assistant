@@ -36,7 +36,7 @@ describe('FetchPreview', () => {
 
       const fetchPreview = new FetchPreview()
 
-      expect(fetchPreview.call('/lovelace/0', new URLSearchParams())).rejects.toThrow(
+      await expect(fetchPreview.call('/lovelace/0', new URLSearchParams())).rejects.toThrow(
         'Cannot open page: http://homeassistant:8123/lovelace/0 (net::ERR_NAME_NOT_RESOLVED)',
       )
     })
@@ -46,7 +46,7 @@ describe('FetchPreview', () => {
 
       const fetchPreview = new FetchPreview()
 
-      expect(fetchPreview.call('/lovelace/0', new URLSearchParams())).rejects.toThrow(
+      await expect(fetchPreview.call('/lovelace/0', new URLSearchParams())).rejects.toThrow(
         'HTTP 404: Not Found',
       )
     })
