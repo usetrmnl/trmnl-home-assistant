@@ -53,7 +53,7 @@ describe('metrics', () => {
   })
 
   it('records the duration even when the operation throws', async () => {
-    expect(
+    await expect(
       timed('stage.d', async () => {
         throw new Error('boom')
       }),
