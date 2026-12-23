@@ -271,6 +271,7 @@ export class ScheduleExecutor {
         statusCode: result.status,
         url: webhookUrl,
         nextCheckInAt: result.nextCheckInAt,
+        followingCheckInAt: result.followingCheckInAt,
       }
     } catch (err) {
       const errorMessage = (err as Error).message

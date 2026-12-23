@@ -286,8 +286,8 @@ export class Scheduler {
   /**
    * Cron or aligned-capture callback: loads the schedule, skips while cooling
    * down or while an aligned capture is pending, jitters cron fires, then
-   * executes. A TRMNL upload reply naming the device's next check-in times the
-   * next capture to land just before it.
+   * executes. A TRMNL upload reply naming the device's coming check-ins times the
+   * next capture to land just before one.
    *
    * The job closes over the id rather than the schedule so it survives a reload
    * without going stale.
@@ -336,8 +336,8 @@ export class Scheduler {
         log.warn`Server asked "${schedule.name}" to back off (HTTP ${result.webhook?.statusCode}); pausing fires until ${new Date(cooldownUntil).toISOString()}`
       }
       if (result.durationMs !== undefined) this.#aligner.recordRunDuration(schedule.id, result.durationMs)
-      const nextCheckInAt = schedule.align_to_check_in === false ? undefined : result.webhook?.nextCheckInAt
-      const captureAt = this.#aligner.scheduleCapture(schedule.id, nextCheckInAt, () => void this.#runSchedule(schedule.id, true))
+      const checkIns = schedule.align_to_check_in === false ? {} : (result.webhook ?? {})
+      const captureAt = this.#aligner.scheduleCapture(schedule.id, checkIns, () => void this.#runSchedule(schedule.id, true))
       if (captureAt !== null) {
         log.info`Next capture for "${schedule.name}" aligned to the device check-in: ${new Date(captureAt).toISOString()}`
       }
