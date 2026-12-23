@@ -29,11 +29,12 @@ function upload(webhookUrl = 'http://byos.local/api/screens') {
 }
 
 describe('uploadToWebhook — next check-in', () => {
-  it('carries the next check-in time the TRMNL image endpoint answers', async () => {
-    mockFetch({ text: async () => '{"data":{"message":"Image upload queued","next_check_in_at":"2026-11-03T12:10:00Z"}}' })
+  it('carries the check-in times the TRMNL image endpoint answers', async () => {
+    mockFetch({ text: async () => '{"data":{"message":"Image upload queued","next_check_in_at":"2026-11-03T12:10:00Z","following_check_in_at":"2026-11-03T12:15:00Z"}}' })
 
     const result = await upload('https://trmnl.com/api/plugin_settings/abc/image')
     expect(result.nextCheckInAt).toBe(Date.parse('2026-11-03T12:10:00Z'))
+    expect(result.followingCheckInAt).toBe(Date.parse('2026-11-03T12:15:00Z'))
   })
 
   it('leaves it unset when the server answers without one', async () => {

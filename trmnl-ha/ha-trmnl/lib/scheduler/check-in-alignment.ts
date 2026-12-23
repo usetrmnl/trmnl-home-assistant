@@ -1,8 +1,8 @@
 /**
  * Times a schedule's next capture to land just before the TRMNL device checks
- * in, using the `next_check_in_at` the image upload endpoint answers. A cron
- * fire while a capture is pending is redundant and skipped; a reply without a
- * time hands the schedule back to its cron.
+ * in, using the check-in times the image upload endpoint answers. A cron fire
+ * while a capture is pending is redundant and skipped; a reply without a time
+ * hands the schedule back to its cron.
  *
  * @module lib/scheduler/check-in-alignment
  */
@@ -13,18 +13,30 @@ const MAX_LOOKAHEAD_MS = 24 * 60 * 60 * 1000
 const RUN_DURATIONS_KEPT = 5
 const LEARNED_LEAD_MARGIN_MS = 30_000
 const MAX_LEAD_MS = 15 * 60 * 1000
+/** Devices wake up to this much later than forecast, so a check-in this far past the lead needs no second capture. */
+const LATE_WAKE_MS = 60_000
 
-/** Epoch ms of `data.next_check_in_at` in an upload response body, if present. */
-export function parseNextCheckInAt(responseText: string): number | undefined {
+/** When a TRMNL device next shows the uploaded image, and when it does after that, in epoch ms */
+export interface CheckIns {
+  nextCheckInAt?: number
+  followingCheckInAt?: number
+}
+
+/** The check-in times in an upload response body; empty when it has none. */
+export function parseCheckIns(responseText: string): CheckIns {
   try {
-    const parsed = JSON.parse(responseText) as { data?: { next_check_in_at?: unknown } }
-    const value = parsed?.data?.next_check_in_at
-    if (typeof value !== 'string') return undefined
-    const at = Date.parse(value)
-    return Number.isFinite(at) ? at : undefined
+    const { data } = JSON.parse(responseText) as { data?: Record<string, unknown> }
+    const nextCheckInAt = parseTime(data?.['next_check_in_at'])
+    const followingCheckInAt = parseTime(data?.['following_check_in_at'])
+    return { nextCheckInAt, followingCheckInAt }
   } catch {
-    return undefined
+    return {}
   }
+}
+
+function parseTime(value: unknown): number | undefined {
+  const at = typeof value === 'string' ? Date.parse(value) : NaN
+  return Number.isFinite(at) ? at : undefined
 }
 
 /** Timer functions, injectable for tests. */
@@ -55,16 +67,20 @@ export class CheckInAligner {
   }
 
   /**
-   * Arms one capture at `nextCheckInAt - lead`. Returns the capture time, or
-   * null when there is nothing to schedule: no time, a check-in already inside the
-   * lead (the image just sent is the one it will get), or one too far out.
+   * Arms one capture a lead before the next check-in, or before the following
+   * one when the image just sent is already in time for the next. Returns the
+   * capture time, or null when there is nothing to schedule: no time, a check-in
+   * already inside the lead, or one too far out.
    */
-  scheduleCapture(id: string, nextCheckInAt: number | undefined, run: () => void, now: number = Date.now()): number | null {
+  scheduleCapture(id: string, { nextCheckInAt, followingCheckInAt }: CheckIns, run: () => void, now: number = Date.now()): number | null {
     this.clear(id)
     if (nextCheckInAt === undefined) return null
 
-    const at = nextCheckInAt - this.leadMsFor(id)
-    if (at <= now || nextCheckInAt - now > MAX_LOOKAHEAD_MS) return null
+    const lead = this.leadMsFor(id)
+    const nextIsCovered = nextCheckInAt - lead <= now + LATE_WAKE_MS
+    const checkInAt = (nextIsCovered && followingCheckInAt) || nextCheckInAt
+    const at = checkInAt - lead
+    if (at <= now || checkInAt - now > MAX_LOOKAHEAD_MS) return null
 
     const timer = this.#timers.set(() => {
       this.#pending.delete(id)

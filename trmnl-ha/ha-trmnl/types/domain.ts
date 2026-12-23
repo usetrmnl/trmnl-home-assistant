@@ -343,6 +343,8 @@ export interface WebhookResult {
   url?: string
   /** Epoch ms when a TRMNL device next shows this image (from the upload response) */
   nextCheckInAt?: number
+  /** Epoch ms when a device shows it again after that (from the upload response) */
+  followingCheckInAt?: number
 }
 
 /** Response from triggering immediate schedule execution */

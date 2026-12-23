@@ -17,10 +17,11 @@ import * as scheduleStore from '../../lib/scheduleStore.js'
 import * as notifications from '../../lib/ha-notify.js'
 import { forgetRefusedRefreshTokens } from '../../lib/scheduler/byos-auth.js'
 import { captureFetch, restoreFetch } from '../helpers/fetch-mock.js'
-import { ScheduleExecutor } from '../../lib/scheduler/schedule-executor.js'
+import { ScheduleExecutor, type ExecutionResult } from '../../lib/scheduler/schedule-executor.js'
+import { SCHEDULER_CHECK_IN_LEAD_MS } from '../../const.js'
 import { JobManager } from '../../lib/scheduler/job-manager.js'
 import * as sleepModule from '../../lib/sleep.js'
-import type { Schedule } from '../../types/domain.js'
+import type { Schedule, WebhookResult } from '../../types/domain.js'
 
 /** A BYOS schedule whose stored tokens carry the given rotation stamp. */
 function byosWithTokens(stamp: number): Schedule[] {
@@ -242,7 +243,7 @@ describe('Scheduler Send Now', () => {
   })
 })
 
-describe('Scheduler shutdown and drain', () => {
+describe('Scheduler runs', () => {
   let scheduler: Scheduler | undefined
   const spies: { mockRestore(): void }[] = []
 
@@ -252,7 +253,7 @@ describe('Scheduler shutdown and drain', () => {
   })
 
   async function startCapturingCallback(
-    executorCall: () => Promise<{ success: boolean; savedPath: string }>,
+    executorCall: () => Promise<ExecutionResult>,
   ): Promise<() => Promise<void>> {
     const schedule = buildSchedule()
     spies.push(spyOn(scheduleStore, 'loadSchedules').mockResolvedValue([schedule]))
@@ -339,5 +340,27 @@ describe('Scheduler shutdown and drain', () => {
 
     expect(started).toBe(false)
     expect(await scheduler!.drain(20)).toBe(true)
+  })
+
+  it('uploads once per check-in while the server names the one after (#211)', async () => {
+    spies.push(spyOn(Math, 'random').mockReturnValue(0))
+    const checkIn = Date.now() + SCHEDULER_CHECK_IN_LEAD_MS + 50
+    const replies: Partial<WebhookResult>[] = [
+      { nextCheckInAt: checkIn },
+      { nextCheckInAt: checkIn, followingCheckInAt: checkIn + 310_000 },
+    ]
+    let uploads = 0
+    const fire = await startCapturingCallback(async () => ({
+      success: true,
+      savedPath: '',
+      webhook: { attempted: true, success: true, ...replies[uploads++] },
+    }))
+
+    await fire()
+    await new Promise((resolve) => setTimeout(resolve, 100))
+    expect(uploads).toBe(2)
+
+    await fire()
+    expect(uploads).toBe(2)
   })
 })

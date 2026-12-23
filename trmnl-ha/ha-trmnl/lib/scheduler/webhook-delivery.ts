@@ -12,7 +12,7 @@ import { webhookLogger } from '../logger.js'
 import { errorKind } from '../error-kind.js'
 import { getTransformer } from './webhook-formats.js'
 import { getValidAccessToken, getBaseUrl, type TokenResponse } from './byos-auth.js'
-import { parseNextCheckInAt } from './check-in-alignment.js'
+import { parseCheckIns } from './check-in-alignment.js'
 
 const log = webhookLogger()
 
@@ -153,6 +153,8 @@ export interface WebhookDeliveryResult {
   statusText: string
   /** Epoch ms when a TRMNL device next shows this image, when the server says */
   nextCheckInAt?: number
+  /** Epoch ms when a device shows it again after that, when the server says */
+  followingCheckInAt?: number
 }
 
 /**
@@ -468,7 +470,7 @@ class DeliverWebhook {
   // Response bodies and status text can echo credentials; never log them.
   #successResult(response: Response, responseText: string): WebhookDeliveryResult {
     log.info`Webhook success: HTTP ${response.status}`
-    return { ...this.#result(response), nextCheckInAt: parseNextCheckInAt(responseText) }
+    return { ...this.#result(response), ...parseCheckIns(responseText) }
   }
 
   #result(response: Response): WebhookDeliveryResult {
