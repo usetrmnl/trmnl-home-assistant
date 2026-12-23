@@ -10,6 +10,24 @@ between upstream releases takes a `-1`, `-2` suffix.
 Each entry starts with the bundled LaraPaper release's own notes (on the version that
 first bundles it), followed by the add-on's own changes under "Home Assistant add-on".
 
+## [0.52.2] - 2026-12-23
+
+### LaraPaper 0.52.2
+
+From the [LaraPaper 0.52.2 release](https://github.com/usetrmnl/larapaper/releases/tag/0.52.2):
+
+#### What's Changed
+* fix: allow creating a device model without a description by [@gablau](https://github.com/gablau) in [#352](https://github.com/usetrmnl/larapaper/pull/352)
+* fix: load the highlight theme under the path prefix by [@BartSchuurmans](https://github.com/BartSchuurmans) in [#354](https://github.com/usetrmnl/larapaper/pull/354)
+* fix: restrict PHP-FPM to localhost in Docker base image
+* chore: bump TRMNL_BLADE_FRAMEWORK_VERSION to 3.4.8
+
+**Full Changelog**: [0.52.0...0.52.2](https://github.com/usetrmnl/larapaper/compare/0.52.0...0.52.2)
+
+### Home Assistant add-on
+
+- Updated LaraPaper to 0.52.2
+
 ## [0.52.1-1] - 2026-12-18
 
 ### Home Assistant add-on
