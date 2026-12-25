@@ -86,6 +86,29 @@ describe('CheckInAligner', () => {
     expect(aligner.scheduleCapture('s1', checkIns, () => {}, NOW)).toBe(NOW + 6 * MINUTE)
   })
 
+  it('counts the check-in it aimed at as covered after a long rotation, where every device wakes late', () => {
+    // 8 screens at 5 minutes: forecast 40 minutes away, really about 42
+    aligner.scheduleCapture('s1', { nextCheckInAt: NOW + 40 * MINUTE }, () => {}, NOW)
+    timers[0]!.fn()
+    const uploadedAt = NOW + 38 * MINUTE + 20_000
+    const checkIns = { nextCheckInAt: NOW + 42 * MINUTE, followingCheckInAt: NOW + 82 * MINUTE }
+    expect(aligner.scheduleCapture('s1', checkIns, () => {}, uploadedAt)).toBe(NOW + 80 * MINUTE)
+  })
+
+  it('schedules for the next check-in when it is a later one than the capture aimed at', () => {
+    aligner.scheduleCapture('s1', { nextCheckInAt: NOW + 5 * MINUTE }, () => {}, NOW)
+    timers[0]!.fn()
+    const checkIns = { nextCheckInAt: NOW + 10 * MINUTE, followingCheckInAt: NOW + 15 * MINUTE }
+    expect(aligner.scheduleCapture('s1', checkIns, () => {}, NOW + 3 * MINUTE)).toBe(NOW + 8 * MINUTE)
+  })
+
+  it('schedules for a check-in too late for the image just sent to be fresh', () => {
+    aligner.scheduleCapture('s1', { nextCheckInAt: NOW + 40 * MINUTE }, () => {}, NOW)
+    timers[0]!.fn()
+    const checkIns = { nextCheckInAt: NOW + 46 * MINUTE, followingCheckInAt: NOW + 86 * MINUTE }
+    expect(aligner.scheduleCapture('s1', checkIns, () => {}, NOW + 38 * MINUTE)).toBe(NOW + 44 * MINUTE)
+  })
+
   it('schedules for the next check-in when there is time for a fresher image', () => {
     const checkIns = { nextCheckInAt: NOW + 5 * MINUTE, followingCheckInAt: NOW + 10 * MINUTE }
     expect(aligner.scheduleCapture('s1', checkIns, () => {}, NOW)).toBe(NOW + 3 * MINUTE)

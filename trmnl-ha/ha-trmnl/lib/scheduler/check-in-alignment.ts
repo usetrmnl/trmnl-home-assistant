@@ -15,6 +15,8 @@ const LEARNED_LEAD_MARGIN_MS = 30_000
 const MAX_LEAD_MS = 15 * 60 * 1000
 /** Devices wake up to this much later than forecast, so a check-in this far past the lead needs no second capture. */
 const LATE_WAKE_MS = 60_000
+/** Each check-in of a long rotation adds its own delay, so the one a capture was timed for may come this much later. */
+const MAX_AIMED_LATE_WAKE_MS = 5 * 60_000
 
 /** When a TRMNL device next shows the uploaded image, and when it does after that, in epoch ms */
 export interface CheckIns {
@@ -32,6 +34,12 @@ export function parseCheckIns(responseText: string): CheckIns {
   } catch {
     return {}
   }
+}
+
+/** Whether the next check-in is the one a capture was timed for, only later than forecast. */
+function isSameCheckIn(aimedAt?: number, nextCheckInAt?: number, followingCheckInAt?: number): boolean {
+  if (aimedAt === undefined || nextCheckInAt === undefined || followingCheckInAt === undefined) return false
+  return nextCheckInAt - aimedAt <= Math.min((followingCheckInAt - nextCheckInAt) / 2, MAX_AIMED_LATE_WAKE_MS)
 }
 
 function parseTime(value: unknown): number | undefined {
@@ -60,6 +68,8 @@ export class CheckInAligner {
   #timers: Timers
   #pending = new Map<string, PendingCapture>()
   #runDurations = new Map<string, number[]>()
+  /** The check-in each schedule's running capture was timed for */
+  #aimedAt = new Map<string, number>()
 
   constructor(leadMs: number, timers: Timers = realTimers) {
     this.#leadMs = leadMs
@@ -74,16 +84,19 @@ export class CheckInAligner {
    */
   scheduleCapture(id: string, { nextCheckInAt, followingCheckInAt }: CheckIns, run: () => void, now: number = Date.now()): number | null {
     this.clear(id)
+    const aimedAt = this.#aimedAt.get(id)
+    this.#aimedAt.delete(id)
     if (nextCheckInAt === undefined) return null
 
     const lead = this.leadMsFor(id)
-    const nextIsCovered = nextCheckInAt - lead <= now + LATE_WAKE_MS
+    const nextIsCovered = nextCheckInAt - lead <= now + LATE_WAKE_MS || isSameCheckIn(aimedAt, nextCheckInAt, followingCheckInAt)
     const checkInAt = (nextIsCovered && followingCheckInAt) || nextCheckInAt
     const at = checkInAt - lead
     if (at <= now || checkInAt - now > MAX_LOOKAHEAD_MS) return null
 
     const timer = this.#timers.set(() => {
       this.#pending.delete(id)
+      this.#aimedAt.set(id, checkInAt)
       run()
     }, at - now)
     this.#pending.set(id, { at, timer })
