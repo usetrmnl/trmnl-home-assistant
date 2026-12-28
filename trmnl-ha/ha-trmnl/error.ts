@@ -88,3 +88,15 @@ export class BrowserRecoveryFailedError extends Error {
     this.name = 'BrowserRecoveryFailedError'
   }
 }
+
+/**
+ * Whether an unhandled error means the browser is broken and the app should
+ * restart. Never judge by message text: it can hold an address a caller sent.
+ */
+export function isBrowserFailure(error: unknown): boolean {
+  return (
+    error instanceof BrowserCrashError ||
+    error instanceof PageCorruptedError ||
+    error instanceof BrowserRecoveryFailedError
+  )
+}

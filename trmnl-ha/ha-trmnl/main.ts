@@ -11,7 +11,7 @@ import http from 'node:http'
 import type { Server } from 'node:http'
 import { Browser } from './screenshot.js'
 import { isAddOn, hassUrl, hassToken, SERVER_PORT } from './const.js'
-import { BrowserCrashError, PageCorruptedError } from './error.js'
+import { isBrowserFailure } from './error.js'
 import { Scheduler } from './scheduler.js'
 import { RequestHandler } from './lib/request-handler.js'
 import { initializeLogging, appLogger } from './lib/logger.js'
@@ -76,21 +76,6 @@ startMemoryMonitor()
 // CRASH RECOVERY & GRACEFUL SHUTDOWN
 // =============================================================================
 
-/**
- * Checks if error is browser-related by message content or error type.
- */
-function isBrowserRelatedError(error: unknown): boolean {
-  if (!error || typeof error !== 'object') return false
-  const err = error as Error
-  return (
-    err.message?.includes('browser') ||
-    err.message?.includes('chromium') ||
-    err.message?.includes('puppeteer') ||
-    error instanceof BrowserCrashError ||
-    error instanceof PageCorruptedError
-  )
-}
-
 /** Longest a shutdown waits for captures under way to finish uploading */
 const SHUTDOWN_DRAIN_MS = 20000
 /** Last resort; stays under the add-on's 45 s stop timeout in config.yaml */
@@ -140,7 +125,7 @@ process.on('SIGINT', () => gracefulShutdown('SIGINT'))
 process.on('uncaughtException', async (err: Error) => {
   log.fatal`Uncaught Exception: ${err}`
 
-  if (isBrowserRelatedError(err)) {
+  if (isBrowserFailure(err)) {
     log.error`Browser-related crash, allowing container restart...`
   }
 
@@ -152,7 +137,7 @@ process.on(
   async (reason: unknown, _promise: Promise<unknown>) => {
     log.error`Unhandled Rejection: ${reason}`
 
-    if (isBrowserRelatedError(reason)) {
+    if (isBrowserFailure(reason)) {
       log.error`Browser-related rejection, allowing container restart...`
       process.exit(1)
     }

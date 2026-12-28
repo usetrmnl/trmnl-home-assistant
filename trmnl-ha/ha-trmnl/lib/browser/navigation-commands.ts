@@ -21,6 +21,7 @@ import {
 import { CannotOpenPageError, HassStartingError } from '../../error.js'
 import type { NavigationResult } from '../../types/domain.js'
 import { navigationLogger } from '../logger.js'
+import { parseWebAddress } from '../web-address.js'
 
 const log = navigationLogger()
 
@@ -56,7 +57,7 @@ export class NavigateToPage {
     this.#page = page
     this.#authStorage = authStorage
     // NOTE: Normalize URL to strip default ports (80/http, 443/https)
-    // so startsWith checks match URLs resolved by the URL class
+    // so origin checks match URLs resolved by the URL class
     this.#homeAssistantUrl = new URL(homeAssistantUrl).origin
   }
 
@@ -66,13 +67,17 @@ export class NavigateToPage {
    * @param pagePath - Page path relative to HA base (e.g., "/lovelace/kitchen")
    * @param targetUrl - Full URL to navigate to (overrides pagePath resolution)
    * @returns Recommended wait time in milliseconds
-   * @throws CannotOpenPageError If navigation fails
+   * @throws CannotOpenPageError If the address is not http(s) or navigation fails
    */
   async call(pagePath: string, targetUrl?: string): Promise<NavigationResult> {
     // Resolve the final URL: use targetUrl if provided, otherwise resolve against HA base
-    const pageUrl =
-      targetUrl || new URL(pagePath, this.#homeAssistantUrl).toString()
-    const injectAuth = this.#shouldInjectAuth(pageUrl)
+    const target = targetUrl
+      ? parseWebAddress(targetUrl)
+      : parseWebAddress(pagePath, this.#homeAssistantUrl)
+    if (!target) throw new CannotOpenPageError(400, targetUrl || pagePath)
+
+    const pageUrl = target.href
+    const injectAuth = target.origin === this.#homeAssistantUrl
 
     log.info`Navigating to: ${pageUrl} (HA auth: ${injectAuth ? 'yes' : 'no'})`
 
@@ -81,12 +86,15 @@ export class NavigateToPage {
     // Only inject HA auth when navigating to the configured HA instance
     if (injectAuth) {
       evaluateId = await this.#page.evaluateOnNewDocument(
-        (storage: AuthStorage) => {
+        (storage: AuthStorage, homeAssistantOrigin: string) => {
+          // Chromium runs this in every frame, embedded sites included.
+          if (location.origin !== homeAssistantOrigin) return
           for (const [key, value] of Object.entries(storage)) {
             localStorage.setItem(key, value)
           }
         },
         this.#authStorage,
+        this.#homeAssistantUrl,
       )
     }
 
@@ -119,14 +127,6 @@ export class NavigateToPage {
     return {
       waitTime: DEFAULT_WAIT_TIME + (isAddOn ? COLD_START_EXTRA_WAIT : 0),
     }
-  }
-
-  /**
-   * Determines if HA auth should be injected for a given URL.
-   * Only inject auth when navigating to the configured HA instance.
-   */
-  #shouldInjectAuth(pageUrl: string): boolean {
-    return pageUrl.startsWith(this.#homeAssistantUrl)
   }
 }
 

@@ -8,7 +8,9 @@
  * @module lib/source-image
  */
 
+import { CannotOpenPageError } from '../error.js'
 import { processImage } from './dithering.js'
+import { parseWebAddress } from './web-address.js'
 import type { ScreenshotParams } from '../types/domain.js'
 
 /** Fetches an image; the HA token goes only to the HA origin. */
@@ -17,7 +19,8 @@ export async function fetchSourceImage(
   hassUrl: string,
   hassToken: string | undefined,
 ): Promise<Buffer> {
-  const url = new URL(imageUrl, hassUrl)
+  const url = parseWebAddress(imageUrl, hassUrl)
+  if (!url) throw new CannotOpenPageError(400, imageUrl)
   const sameOrigin = url.origin === new URL(hassUrl).origin
   const headers: Record<string, string> =
     sameOrigin && hassToken ? { Authorization: `Bearer ${hassToken}` } : {}

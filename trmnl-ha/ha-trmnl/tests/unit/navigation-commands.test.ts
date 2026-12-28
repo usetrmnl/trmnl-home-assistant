@@ -6,7 +6,7 @@
  * @module tests/unit/navigation-commands
  */
 
-import { describe, it, expect, beforeEach } from 'bun:test'
+import { describe, it, expect, beforeEach, afterEach } from 'bun:test'
 import {
   NavigateToPage,
   WaitForPageLoad,
@@ -199,6 +199,89 @@ describe('NavigateToPage', () => {
       await nav.call('/unused', 'http://grafana.local:3000/dashboard')
 
       expect(mockPage.calls.evaluateOnNewDocument).toBe(0)
+    })
+  })
+
+  describe('addresses that only look like Home Assistant', () => {
+    it.each([
+      ['http://homeassistant:8123', 'http://homeassistant:8123@other.example/'],
+      ['http://homeassistant', 'http://homeassistant.other.example/'],
+      ['http://homeassistant:812', 'http://homeassistant:8123/'],
+    ])('skips auth for HA at %s and target %s', async (haUrl, targetUrl) => {
+      await new NavigateToPage(mockPage, STUB_AUTH, haUrl).call('/', targetUrl)
+
+      expect(mockPage.calls.evaluateOnNewDocument).toBe(0)
+    })
+  })
+
+  describe('addresses the app does not open', () => {
+    it.each([
+      'browser',
+      'file:///data/options.json',
+      'view-source:file:///data/options.json',
+      'data:text/html,<h1>page</h1>',
+      'chrome://version',
+      'blob:http://homeassistant:8123/id',
+    ])('refuses target %s', async (targetUrl) => {
+      const navigation = new NavigateToPage(mockPage, STUB_AUTH, 'http://homeassistant:8123').call('/', targetUrl)
+
+      await expect(navigation).rejects.toBeInstanceOf(CannotOpenPageError)
+      expect(mockPage.calls).toMatchObject({ goto: [], evaluateOnNewDocument: 0 })
+    })
+
+    it.each(['file:///data/options.json', '//browser:99999/'])('refuses page path %s', async (pagePath) => {
+      const navigation = new NavigateToPage(mockPage, STUB_AUTH, 'http://homeassistant:8123').call(pagePath)
+
+      await expect(navigation).rejects.toBeInstanceOf(CannotOpenPageError)
+      expect(mockPage.calls.goto).toEqual([])
+    })
+
+    it.each(['http://example.com/page', 'https://example.com/page'])('opens %s', async (targetUrl) => {
+      await new NavigateToPage(mockPage, STUB_AUTH, 'http://homeassistant:8123').call('/', targetUrl)
+
+      expect(mockPage.calls.goto).toEqual([targetUrl])
+    })
+  })
+
+  describe('injected script', () => {
+    const originalLocation = globalThis.location
+    const originalStorage = globalThis.localStorage
+
+    afterEach(() => {
+      Object.assign(globalThis, {
+        location: originalLocation,
+        localStorage: originalStorage,
+      })
+    })
+
+    it.each([
+      ['http://homeassistant:8123', ['hassTokens']],
+      ['http://embedded.example', []],
+    ])('in a frame at %s stores %j', async (origin, expected) => {
+      const stored: string[] = []
+      Object.assign(globalThis, {
+        location: { origin },
+        localStorage: { setItem: (key: string) => stored.push(key) },
+      })
+      const page = {
+        goto: mockPage.goto.bind(mockPage),
+        removeScriptToEvaluateOnNewDocument: async () => {},
+        evaluateOnNewDocument: async (
+          script: (...args: unknown[]) => void,
+          ...args: unknown[]
+        ) => {
+          script(...args)
+          return { identifier: 'mock-id' }
+        },
+      } as unknown as Page
+
+      await new NavigateToPage(
+        page,
+        STUB_AUTH,
+        'http://homeassistant:8123',
+      ).call('/lovelace/0')
+
+      expect(stored).toEqual(expected)
     })
   })
 

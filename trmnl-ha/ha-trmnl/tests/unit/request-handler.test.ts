@@ -49,6 +49,15 @@ describe('RequestHandler — failed screenshot requests', () => {
     expect(response.statusCode).toBe(404)
   })
 
+  it('answers 400 when the request address cannot be parsed', async () => {
+    const handler = new RequestHandler(failingBrowser(new Error('not reached')))
+    const response = recordingResponse()
+
+    await handler.handleRequest({ method: 'GET', url: '//browser:99999/', headers: {} } as IncomingMessage, response)
+
+    expect(response.statusCode).toBe(400)
+  })
+
   it('answers 503 while Home Assistant is starting', async () => {
     const handler = new RequestHandler(failingBrowser(new HassStartingError('NOT_RUNNING')))
     const response = recordingResponse()

@@ -13,6 +13,7 @@ import {
   PageCorruptedError,
   BrowserHealthCheckError,
   BrowserRecoveryFailedError,
+  isBrowserFailure,
 } from '../../error.js'
 
 describe('Custom Error Classes', () => {
@@ -194,4 +195,21 @@ describe('Custom Error Classes', () => {
     })
   })
 
+})
+
+describe('isBrowserFailure', () => {
+  it.each([
+    new BrowserCrashError(new Error('Target closed')),
+    new PageCorruptedError('page errors'),
+    new BrowserRecoveryFailedError(5, new Error('Not connected')),
+  ])('is true for $name', (error) => {
+    expect(isBrowserFailure(error)).toBe(true)
+  })
+
+  it.each([new TypeError('"browser" cannot be parsed as a URL.'), 'browser', undefined])(
+    'is false for %p',
+    (error) => {
+      expect(isBrowserFailure(error)).toBe(false)
+    },
+  )
 })

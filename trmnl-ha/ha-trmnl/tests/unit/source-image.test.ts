@@ -8,6 +8,7 @@
 import { describe, it, expect, afterEach, mock } from 'bun:test'
 import gmLib from 'gm'
 import { fetchSourceImage, renderSourceImage } from '../../lib/source-image.js'
+import { CannotOpenPageError } from '../../error.js'
 import { getImageInfo } from '../../lib/dithering.js'
 import { restoreFetch } from '../helpers/fetch-mock.js'
 import type { ScreenshotParams } from '../../types/domain.js'
@@ -53,6 +54,16 @@ describe('fetchSourceImage', () => {
 
     expect(calls[0]!.headers).toEqual({})
   })
+
+  it.each(['file:///data/output/door.png', 'data:image/png;base64,AAAA', 'http://browser:99999/'])(
+    'refuses %s without fetching it',
+    async (imageUrl) => {
+      const calls = stubFetch('x', png)
+
+      await expect(fetchSourceImage(imageUrl, HASS, 'tok')).rejects.toBeInstanceOf(CannotOpenPageError)
+      expect(calls).toEqual([])
+    },
+  )
 
   it('rejects an answer that is not an image', async () => {
     stubFetch('<html>', { status: 200, headers: { 'content-type': 'text/html' } })

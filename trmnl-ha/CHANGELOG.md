@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.16.3] - 2026-12-28
+
+### Security
+
+- The app no longer gives your Home Assistant access token to other websites. Before, someone on your network could get the token by asking the app for a specially written address, and a website shown inside a dashboard, such as in a webpage card, could read it. Please update. If your dashboards show other websites, or people you do not trust can reach port 10000, also create a new access token in Home Assistant, put it in the app's settings and delete the old one. If your Home Assistant address redirects to another address, such as from http to https, set the final address in the app's settings, or dashboards will show the login page. Thanks to nonbangkok for the private report
+- The app now opens only `http` and `https` addresses, for pages and for images. Before, someone who could reach port 10000 could ask for a picture of a file inside the app, including the settings file with your access token. If people you do not trust can reach that port, create a new access token as described above. Thanks to nonbangkok for the private report
+- A request with an address the app cannot read now gets an error answer. Before, some of these requests stopped the app
+
 ## [0.16.2] - 2026-12-26
 
 ### Fixed
@@ -612,4 +620,5 @@ Based on the [puppet](https://github.com/balloob/home-assistant-addons/tree/main
 [0.15.10]: https://github.com/usetrmnl/trmnl-home-assistant/compare/v0.15.9...v0.15.10
 [0.16.1]: https://github.com/usetrmnl/trmnl-home-assistant/compare/v0.16.0...v0.16.1
 [0.16.2]: https://github.com/usetrmnl/trmnl-home-assistant/compare/v0.16.1...v0.16.2
+[0.16.3]: https://github.com/usetrmnl/trmnl-home-assistant/compare/v0.16.2...v0.16.3
 [0.2.0]: https://github.com/usetrmnl/trmnl-home-assistant/compare/v0.1.0...v0.2.0

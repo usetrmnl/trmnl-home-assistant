@@ -190,7 +190,9 @@ export class RequestHandler {
     request: IncomingMessage,
     response: ServerResponse
   ): Promise<void> {
-    const requestUrl = new URL(request.url || '/', 'http://localhost')
+    const address = request.url || '/'
+    if (!URL.canParse(address, 'http://localhost')) return this.#sendError(response, 400, 'Invalid address')
+    const requestUrl = new URL(address, 'http://localhost')
 
     const refusal = directAccessRefusal(request, requestUrl, { isAddOn, secret: DIRECT_ACCESS_SECRET })
     if (refusal) {
