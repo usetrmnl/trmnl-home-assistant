@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.16.4] - 2026-12-28
+
+### Fixed
+
+- The app now refuses to draw very large images. Before, one request for a 20000x20000 image could use several GB of memory and hold up all other captures. Width and height, also of a crop, must be 1 to 4000 pixels, with at most as many pixels as 3840x2160 in total; any other size gets an error that says so. Every device in the list fits. A saved schedule above the limit is kept, but sends no images until you set a smaller size (#217)
+- An extra wait is now at most 30 seconds, the maximum the schedule form already shows. Before, a request or schedule with a very long `wait` held up all other captures for that time. A longer `wait` still works, but the picture is taken after 30 seconds (#218)
+- A schedule that sends an image from an address (`image_url`) now refuses images above 65 megapixels. Before, a small file with a huge picture in it could use several GB of memory. Photos from most phones fit; photos taken in a 108 or 200 megapixel mode do not
+- Images from `image_url` are now handled one at a time, and an image must be at most 50 MB and arrive within 30 seconds. Before, several large images at once or one very large file could use several GB of memory, and an address that did not answer was given up only after 5 minutes (#219)
+
 ## [0.16.3] - 2026-12-28
 
 ### Security
