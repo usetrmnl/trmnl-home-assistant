@@ -11,6 +11,7 @@
  */
 
 import type { IncomingMessage, ServerResponse } from 'node:http'
+import { StringDecoder } from 'node:string_decoder'
 import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
@@ -131,9 +132,10 @@ export class HttpRouter {
   /** Reads HTTP request body as string */
   async #readRequestBody(request: IncomingMessage): Promise<string> {
     return new Promise((resolve, reject) => {
+      const decoder = new StringDecoder('utf8')
       let body = ''
-      request.on('data', (chunk: Buffer) => (body += chunk.toString()))
-      request.on('end', () => resolve(body))
+      request.on('data', (chunk: Buffer) => (body += decoder.write(chunk)))
+      request.on('end', () => resolve(body + decoder.end()))
       request.on('error', reject)
     })
   }

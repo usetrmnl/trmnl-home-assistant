@@ -97,11 +97,14 @@ describe('HttpRouter', () => {
   // Helper to create fake HTTP request WITH body (for POST/PUT)
   const createRequestWithBody = (
     method: string,
-    body: string,
+    body: string | Buffer[],
   ): MockRequest => ({
     method,
     on: (event: string, callback: (...args: unknown[]) => void) => {
-      if (event === 'data') callback(Buffer.from(body))
+      if (event === 'data') {
+        const chunks = typeof body === 'string' ? [Buffer.from(body)] : body
+        for (const chunk of chunks) callback(chunk)
+      }
       if (event === 'end') callback()
     },
   })
@@ -708,6 +711,22 @@ describe('HttpRouter', () => {
       )
 
       expect(mockResponse.statusCode).toBe(201)
+    })
+
+    it('preserves a schedule name split inside a UTF-8 character', async () => {
+      const schedule = { name: 'Café' }
+      const body = Buffer.from(JSON.stringify(schedule))
+      const split = body.indexOf('é') + 1
+      mockRequest = createRequestWithBody('POST', [body.subarray(0, split), body.subarray(split)])
+
+      await router.route(
+        mockRequest as unknown as IncomingMessage,
+        mockResponse as unknown as ServerResponse,
+        new URL('http://localhost/api/schedules'),
+      )
+
+      expect(mockResponse.statusCode).toBe(201)
+      expect(mockCreateSchedule).toHaveBeenLastCalledWith(schedule)
     })
 
     it('includes created schedule in response', async () => {
