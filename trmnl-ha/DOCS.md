@@ -202,7 +202,7 @@ Open it from the Home Assistant sidebar. If TRMNL HA is not there, turn on **Sho
 
 | Parameter | Required | Values | Description |
 |-----------|----------|--------|-------------|
-| `viewport` | Yes | `WxH` | Viewport dimensions (e.g., `800x480`) |
+| `viewport` | Yes | `WxH` | Viewport dimensions, 1 to 4000 pixels per side and at most as many pixels as 3840x2160 (e.g., `800x480`) |
 | `url` | No | URL | Full URL (overrides dashboard path, enables generic mode) |
 | `dithering` | No | flag | Enable e-ink dithering |
 | `dither_method` | No | `floyd-steinberg`, `ordered`, `none` | Algorithm (default: `floyd-steinberg`) |

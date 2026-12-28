@@ -75,6 +75,14 @@ describe('params-builder', () => {
 
       expect(params.viewport).toEqual({ width: 758, height: 1024 })
     })
+
+    it('takes only width and height, so a scale factor cannot enlarge the image', () => {
+      const viewport = { width: 800, height: 480, deviceScaleFactor: 10 }
+
+      const params = buildParams(buildSchedule({ viewport }))
+
+      expect(params.viewport).toEqual({ width: 800, height: 480 })
+    })
   })
 
   // ==========================================================================
