@@ -296,6 +296,7 @@ rest_command:
 a file in `/config/www` (`/local/countdown.png`), the `url` that
 `ai_task.generate_image` returns, or any `https://` image. Paths on Home
 Assistant are fetched with the app's own access token; other hosts get no token.
+An image can be at most 50 MB and 65 megapixels, and must arrive within 30 seconds.
 
 ```yaml
 actions:
