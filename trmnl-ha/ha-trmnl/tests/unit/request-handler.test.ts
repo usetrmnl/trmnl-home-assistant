@@ -10,6 +10,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http'
 import { RequestHandler } from '../../lib/request-handler.js'
 import { CannotOpenPageError, HassStartingError } from '../../error.js'
 import type { Browser } from '../../screenshot.js'
+import type { ScreenshotParams } from '../../types/domain.js'
 
 /** Browser whose navigation fails with the given error */
 function failingBrowser(error: Error): Browser {
@@ -74,5 +75,28 @@ describe('RequestHandler — failed screenshot requests', () => {
 
     await expect(handler.handleRequest(request, response)).rejects.toBe(error)
     expect(response).toMatchObject({ statusCode: 500, body: 'Request failed: capture failed' })
+  })
+})
+
+describe('RequestHandler — image size limit', () => {
+  /** Browser whose first navigation never ends, so the queue stays taken */
+  const stuckBrowser = () => ({ navigatePage: () => new Promise(() => {}) }) as unknown as Browser
+
+  it.each(['20000x20000', '0x0', '-5x-5'])('answers 400 to viewport=%s at once, even while another capture runs', async (size) => {
+    const handler = new RequestHandler(stuckBrowser())
+    void handler.handleRequest(request, recordingResponse())
+    await Promise.resolve()
+    const response = recordingResponse()
+
+    await handler.handleRequest({ method: 'GET', url: `/lovelace/0?viewport=${size}`, headers: {} } as IncomingMessage, response)
+
+    expect(response).toMatchObject({ statusCode: 400, body: expect.stringContaining('1 to 4000 pixels') })
+  })
+
+  it.each([undefined, 'http://ha.test/photo.png'])('refuses a schedule above the limit, with image_url %p', async (imageUrl) => {
+    const handler = new RequestHandler(failingBrowser(new Error('not reached')))
+    const params = { viewport: { width: 20000, height: 20000 }, imageUrl } as ScreenshotParams
+
+    await expect(handler.takeScreenshot(params)).rejects.toThrow('1 to 4000 pixels')
   })
 })

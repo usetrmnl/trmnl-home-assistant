@@ -33,12 +33,13 @@ const DEFAULTS = {
  */
 export function buildParams(schedule: Schedule): ScreenshotParams {
   const target = resolveScreenshotTarget(schedule)
+  const { width, height } = schedule.viewport ?? DEFAULTS.viewport
 
   return {
     pagePath: target.path,
     targetUrl: target.fullUrl,
     format: schedule.format || DEFAULTS.format,
-    viewport: schedule.viewport ?? DEFAULTS.viewport,
+    viewport: { width, height },
     crop: schedule.crop?.enabled ? schedule.crop : null,
     cropFit: schedule.crop_fit ?? false,
     dithering: schedule.dithering?.enabled ? schedule.dithering : undefined,

@@ -40,6 +40,7 @@ import { appLogger, browserLogger } from './logger.js'
 import { recordTiming } from './metrics.js'
 import { RequestQueue } from './request-queue.js'
 import { renderSourceImage } from './source-image.js'
+import { imageSizeProblem } from './image-size.js'
 
 const log = appLogger()
 const browserLog = browserLogger()
@@ -225,14 +226,16 @@ export class RequestHandler {
     const requestId = this.#requestCount
     const start = new Date()
 
+    const params = this.#paramsParser.call(requestUrl)
+    if (!params) return this.#sendError(response, 400, 'Invalid parameters')
+    const sizeProblem = imageSizeProblem(params)
+    if (sizeProblem) return this.#sendError(response, 400, sizeProblem)
+
     if (this.#queue.busy) log.debug`[${requestId}] Busy, waiting in queue`
     await this.#queue.acquire()
     log.debug`[${requestId}] Wait time: ${Date.now() - start.getTime()}ms`
 
     try {
-      const params = this.#paramsParser.call(requestUrl)
-      if (!params) return this.#sendError(response, 400, 'Invalid parameters')
-
       log.info`Screenshot request: ${params.pagePath} (${params.viewport.width}x${params.viewport.height})`
 
       const navTime = await this.#navigateWithRecovery(
@@ -445,6 +448,8 @@ export class RequestHandler {
    * Public API for scheduler to take screenshots.
    */
   async takeScreenshot(params: ScreenshotParams): Promise<Buffer> {
+    const sizeProblem = imageSizeProblem(params)
+    if (sizeProblem) throw new Error(sizeProblem)
     if (params.imageUrl) return renderSourceImage({ ...params, imageUrl: params.imageUrl }, hassUrl, hassToken)
     await this.#queue.acquire()
 
