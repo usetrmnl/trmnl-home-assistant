@@ -59,6 +59,9 @@ const log = screenshotLogger()
 
 /** How many times a navigation mid-preparation is worth starting over for. */
 const MAX_SETTLE_PASSES = 2
+
+/** Longest extra wait, as in the schedule form: one capture holds up all the others. */
+const MAX_EXTRA_WAIT_MS = 30000
 const browserLog = browserLogger()
 
 // =============================================================================
@@ -688,8 +691,9 @@ export class Browser {
 
       // Stage 6: Extra settling time for cards that fill in late
       if (extraWait && extraWait > 0) {
-        log.debug`Explicit wait: ${extraWait}ms`
-        await new Promise((resolve) => setTimeout(resolve, extraWait))
+        const wait = Math.min(extraWait, MAX_EXTRA_WAIT_MS)
+        log.debug`Explicit wait: ${wait}ms`
+        await new Promise((resolve) => setTimeout(resolve, wait))
       }
 
   }

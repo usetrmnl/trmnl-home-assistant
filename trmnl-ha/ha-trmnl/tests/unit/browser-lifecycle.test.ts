@@ -4,7 +4,7 @@
  * @module tests/unit/browser-lifecycle
  */
 
-import { describe, it, expect, beforeEach, afterEach } from 'bun:test'
+import { describe, it, expect, beforeEach, afterEach, spyOn } from 'bun:test'
 import { Browser } from '../../screenshot.js'
 import {
   createFakeBrowser,
@@ -133,6 +133,26 @@ describe('Browser navigation when the dashboard reloads', () => {
     await browser.navigatePage(NAVIGATE)
 
     expect(logs.contains(RESETTLE_MESSAGE)).toBe(false)
+  })
+})
+
+describe('Browser extra wait', () => {
+  it.each([
+    [600000, 30000],
+    [2000, 2000],
+  ])('turns a requested %dms into a wait of %dms', async (extraWait, expected) => {
+    const browser = new Browser('http://ha.test', 'token', { launchBrowser: async () => createFakeBrowser().browser })
+    const realSetTimeout = globalThis.setTimeout
+    const timer = spyOn(globalThis, 'setTimeout').mockImplementation(((run: () => void) => realSetTimeout(run, 0)) as unknown as typeof setTimeout)
+
+    try {
+      await browser.navigatePage({ pagePath: '/', targetUrl: 'http://page.test/', viewport: { width: 800, height: 480 }, extraWait })
+
+      const delays = timer.mock.calls.map(([, delay]) => delay)
+      expect(delays.at(-1)).toBe(expected)
+    } finally {
+      timer.mockRestore()
+    }
   })
 })
 

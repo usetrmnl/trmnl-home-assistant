@@ -214,7 +214,7 @@ Open it from the Home Assistant sidebar. If TRMNL HA is not there, turn on **Sho
 | `format` | No | `png`, `jpeg`, `bmp` | Output format (default: `png`). `bmp` is for devices that fetch the image, such as ESPHome; TRMNL refuses BMP uploads |
 | `rotate` | No | `90`, `180`, `270` | Rotation degrees |
 | `theme` | No | string | HA theme name (HA mode only) |
-| `wait` | No | ms | Wait after page load (default: `750`) |
+| `wait` | No | ms | Extra wait after the page is ready, at most `30000` (default: none) |
 | `zoom` | No | number | Page zoom (default: `1.0`) |
 | `lang` | No | string | UI language code (HA mode only) |
 | `dark` | No | flag | Dark mode (HA mode only) |
