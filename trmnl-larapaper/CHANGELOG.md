@@ -10,6 +10,27 @@ between upstream releases takes a `-1`, `-2` suffix.
 Each entry starts with the bundled LaraPaper release's own notes (on the version that
 first bundles it), followed by the add-on's own changes under "Home Assistant add-on".
 
+## [0.53.0] - 2026-12-30
+
+### LaraPaper 0.53.0
+
+From the [LaraPaper 0.53.0 release](https://github.com/usetrmnl/larapaper/releases/tag/0.53.0):
+
+This release includes the latest PHP dependency patches, including [GHSA-cj62-77f8-5j8p](https://github.com/livewire/livewire/security/advisories/GHSA-cj62-77f8-5j8p).  LaraPaper does not use the `WithPagination` trait on pages accessible without login, but updating is still recommended.
+
+#### What's Changed
+* feat(#358): duplicate a playlist by [@inversor-clawbogota](https://github.com/inversor-clawbogota) in [#360](https://github.com/usetrmnl/larapaper/pull/360)
+* chore: update dependencies
+
+#### New Contributors
+* [@inversor-clawbogota](https://github.com/inversor-clawbogota) made their first contribution in [#360](https://github.com/usetrmnl/larapaper/pull/360)
+
+**Full Changelog**: [0.52.2...0.53.0](https://github.com/usetrmnl/larapaper/compare/0.52.2...0.53.0)
+
+### Home Assistant add-on
+
+- Updated LaraPaper to 0.53.0
+
 ## [0.52.2] - 2026-12-23
 
 ### LaraPaper 0.52.2
