@@ -10,6 +10,40 @@ between upstream releases takes a `-1`, `-2` suffix.
 Each entry starts with the bundled LaraPaper release's own notes (on the version that
 first bundles it), followed by the add-on's own changes under "Home Assistant add-on".
 
+## [0.54.0] - 2026-12-31
+
+### LaraPaper 0.54.0
+
+From the [LaraPaper 0.54.0 release](https://github.com/usetrmnl/larapaper/releases/tag/0.54.0):
+
+🚨 This is a security release that fixes two vulnerabilities:
+
+- **[GHSA-5mx7-8rq5-66qf](https://github.com/usetrmnl/larapaper/security/advisories/GHSA-5mx7-8rq5-66qf):** Docker installations that didn't have their own `APP_KEY` configured were using a default key instead of a unique, private one.
+- **[GHSA-9rj6-hjr8-c523](https://github.com/usetrmnl/larapaper/security/advisories/GHSA-9rj6-hjr8-c523):** An account takeover vulnerability allowed users to access accounts through OIDC authentication without verifying their email address.
+
+**You may be affected if:**
+
+- You are running the Docker image without setting a unique APP_KEY of your own, contrary to the recommendation in the Getting Started guide.
+- You installed the application using the Dokploy template without setting your own unique `APP_KEY`.
+- You have `OIDC_ENABLED=true` and your identity provider allows other people to create accounts.
+
+If any of these conditions apply to your installation, please check the linked security advisories for recommended steps to address the vulnerabilities.
+
+Thanks to the security researchers who reported these issues. They are credited in the respective advisories.
+
+#### Other Changes
+
+* feat: add functionality to Re-Pair devices to rotate api key
+* feat: add functionality to rotate plugin webhook URLs
+* fix: set the device model from the firmware's Model header on Auto-Join by [@ikraamg](https://github.com/ikraamg) in [#363](https://github.com/usetrmnl/larapaper/pull/363)
+* chore: bump TRMNL_BLADE_FRAMEWORK_VERSION to 3.4.11
+
+**Full Changelog**: [0.53.0...0.54.0](https://github.com/usetrmnl/larapaper/compare/0.53.0...0.54.0)
+
+### Home Assistant add-on
+
+- Updated LaraPaper to 0.54.0
+
 ## [0.53.0] - 2026-12-30
 
 ### LaraPaper 0.53.0
